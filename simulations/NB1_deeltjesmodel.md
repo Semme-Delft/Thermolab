@@ -926,6 +926,8 @@ Jouw antwoord.
 ```python tags=["NB1_botsingsvoorwaarde"]
 # Define a class for a particle
 
+#np.abs(r_1 - r_2) < 2R
+
 # Maken van de class met botsing
 class ParticleClass:
     def __init__(self, m, v, r, R):
@@ -938,7 +940,9 @@ class ParticleClass:
         self.r += self.v * dt  
 
     def collide_detection(self, other):
-        ### YOUR CODE HERE ###
+        dx = self.r[0] - other.r[0]
+        dy = self.r[1] - other.r[1]
+        rr = self.R + other.R
         return  dx**2+dy**2 < rr**2 
 ```
 
@@ -990,7 +994,7 @@ def update(frame):
 
     # botsing tussen de deeltjes onderling
     if particleA.collide_detection(particleB):
-        ### YOUR CODE HERE ###
+        particleA.v, particleB.v = particleB.v, particleA.v
 
 
     # botsing met de wand
