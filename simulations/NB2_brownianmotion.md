@@ -59,7 +59,7 @@ $T_{kamertemperatuur}$ = 293,15 K
 
 p * V = N * R * T
 
-$V_{molecuul}$ = N*R*T / p = 4,04 * 10^-27 m^3
+$$V_{molecuul} = {\frac{N \cdot R \cdot T}{p}} = 4,04 \cdot 10^-27 m^3$$
 
 r = V^1/3 = 1,59 * 10^-9 m
 
@@ -82,7 +82,17 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-### YOUR CODE HERE ###
+
+f = 2
+k_B = 1.38e-23 J/K
+T = 293,15 K
+m = 29 * 1.66e-27 kg # 29 u
+
+$$v = \sqrt{\frac{f \cdot k_B \cdot T}{m}}$$
+
+
+$v = 4 \cdot 10^2 m/s$
+
 ```
 
 ```{exercise} Radius
@@ -102,11 +112,11 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
-N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume [nm] 
+N = 40                         # Aantal deeltjes [dimensieloos]
+V_0 = 1                        # Startsnelheid van deeltjes [4e2 m/s]
+RADIUS = 0.3                   # Straal van moleculen [nm]
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen [2,5 ps] (ps = pico seconden)
 ```
 
 ### Particle class
@@ -197,8 +207,9 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+De deeltjes hebben in de code dezelfde snelheid, de $v_x$ wordt willekeurig gekozen tussen $-V_0$ of $V_0$ en de $v_y$ wordt berekend via de $\pm\sqrt{V_0^2 - v_x^2}$. Door pythagoras wordt het $V_0$. 
+
+De deeltjes zijn uniform verdeeld,  de random.uniform bij pos laat zien dat er een even gelijke kans is voor de positie binnen de radius wat het samen uniform verdeeld maakt.
 ```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
@@ -223,8 +234,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+De code lijn for j in range(i+1, num_particles):, geeft aan dat j alleen bij de deeltjes met een  i+1. Zo worden i en j maar eenmaal vergeleken.
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
