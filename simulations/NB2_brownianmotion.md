@@ -48,7 +48,21 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-### YOUR CODE HERE ###
+
+$p$ = 10 bar 
+
+$r_{ribben}$ = 1.6 nm
+
+$k_{bolzmann}$ = 1,38 * 10^-23 J/K
+
+$T_{kamertemperatuur}$ = 293,15 K
+
+p * V = N * R * T
+
+$V_{molecuul}$ = N*R*T / p = 4,04 * 10^-27 m^3
+
+r = V^1/3 = 1,59 * 10^-9 m
+
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
