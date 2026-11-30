@@ -343,10 +343,20 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    ### YOUR CODE HERE ###
+    kin_e  = sum( 0.5 * p.m * np.sum(p.v**2) for  p in particles)
+    energy_tot.append(kin_e)
 
 # plot de figuur van de kinetische energie als functie van de tijd. 
-### YOUR CODE HERE ###
+
+t = np.arange(len(energy_tot)) * DT
+
+plt.figure()
+plt.plot(t, energy_tot)
+
+
+plt.ylim(0, max(energy_tot) * 1.2)
+plt.grid(True)
+plt.show()    
 ```
 
 ```{exercise} 
