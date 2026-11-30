@@ -352,22 +352,30 @@ t = np.arange(len(energy_tot)) * DT
 
 plt.figure()
 plt.plot(t, energy_tot)
-
-
-plt.ylim(0, max(energy_tot) * 1.2)
+plt.xlabel("Tijd (s)")
+plt.ylabel("Totale kinetische energie (J)")
+plt.title("Totale kinetische energie als functie van de tijd")
+plt.ylim(min(energy_tot), max(energy_tot))
 plt.grid(True)
-plt.show()    
+plt.show()   
+
+
+#energieschaal verschil
+verschil = max(energy_tot) - min(energy_tot)
+relatief = verschil/ energy_tot[0]
 ```
 
-```{exercise} 
+```{exercise}
 :label: ex-recap-8
-Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, dan varieert deze toch. Zoom hiervoor goed in op de as voor de energie. Op welke energieschaal gebeurt dit en is de oorzaak?
+Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, dan ...
+energieschaal gebeurt dit en is de oorzaak?
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Dus de energieschaal {eval}`verschil` dus op $10^-14$. Dit gebeurt door afrondingsfouten van Python, bij elke komma wordt het cijfer afgerond dus bouwt het op.
 ```
+
+
 
 
 Voor simulaties waarbij de kans op botsingen heel groot is (richting vloeistof), is er een handige methode om de snelheid van je simulatie op te voeren.
@@ -542,6 +550,7 @@ for i in range(N-1):
     pos = Box_length_0*np.random.uniform(-1,1,2)
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
 
+#Toevoegen van deeltje dat zwaar is en rood
 particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
 
 ```
@@ -554,7 +563,7 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
-### YOUR CODE HERE ###
+Er wordt een deeltje toegevoegd dat zwaar en rood is en begint in de oorsprong en een beginsnelheid van 0 en een straal van (0,5) heeft.
 ```
 
 
@@ -577,9 +586,9 @@ plt.ylim(-Box_length_0,Box_length_0)
 
 for particle, particle_object in enumerate(particles):
     plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
-    # plt.arrow(particle_object.r[0],particle_object.r[1], 
-    #           particle_object.v[0],particle_object.v[1], 
-    #           head_width=0.05, head_length=0.1, color='red')
+    plt.arrow(particle_object.r[0],particle_object.r[1], 
+               particle_object.v[0],particle_object.v[1], 
+               head_width=0.05, head_length=0.1, color='red')
 plt.show()
 
 ```
@@ -593,7 +602,7 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-### YOUR CODE HERE ###
+Deze code zorgt ervoor dat de vector richtingen van de deeltjes zichtbaar worden.
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
@@ -641,9 +650,9 @@ In onderstaande code geven we de code voor de simulatie en volgen we de positie 
 track_x = []
 track_y = []
 
-### YOUR CODE HERE ###
-
-### YOUR CODE HERE ###
+# tracken van een licht deeltje
+track_x2 = []
+track_y2 = []
 
 for i in range(400):
     ### YOUR CODE HERE ###
@@ -658,12 +667,23 @@ for i in range(400):
     
     track_x.append(particles[N-1].r[0])
     track_y.append(particles[N-1].r[1])
+
+    track_x2.append(particles[0].r[0])
+    track_y2.append(particles[0].r[1])
+
     
 ### YOUR CODE HERE ###
 
 plt.figure()
-plt.plot(track_x,track_y,'r')
-### YOUR CODE HERE ###
+plt.plot(track_x, track_y, 'r-', label='Zwaar deeltje (m=20)')
+plt.plot(track_x2, track_y2, 'b-', label='Licht deeltje (m=1)')
+plt.xlabel('x-positie')
+plt.ylabel('y-positie')
+plt.title('Trajecten van een zwaar en een licht deeltje')
+plt.xlim(-Box_size_0/2, Box_size_0/2)
+plt.ylim(-Box_size_0/2, Box_size_0/2)
+plt.legend()
+plt.grid(True)
 plt.show()
 ```
 
@@ -762,7 +782,11 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-### YOUR CODE HERE ###
+Overeenkomst: Willeurige trajecten 
+
+Verschil: Het licht deeltje beweegt sneller dan het zware deeltje
+
+Wat valt op: Het traject verschilt steeds maar er zit wel een patroon in
 ```
 
 
