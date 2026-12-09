@@ -221,10 +221,23 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+import numpy as np
+
+
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
+    temp = 0.0
+    k = 1.380649e-23
+    f = 2
+    total_mv2 = 0.0
+    for p in particles:
+        vx = p.v[0]
+        vy = p.v[1]
+        total_mv2 += p.m * (vx**2 + vy**2)
+    mean_mv2 = total_mv2 / len(particles)
+    temp = mean_mv2 / (f * k)
     return temp
+
+
 ```
 
 <!-- #region tags=[] -->
@@ -240,20 +253,19 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 
 particles = []
 temperatures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+times = np.linspace(1, 100, 100) * DT
 
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
-# plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.xlabel('Time [s]')
+plt.ylabel('Temperature [K]')
+plt.plot(times, temperatures)
 plt.show()
+
 ```
 
 <!-- #region tags=[] -->
@@ -347,7 +359,11 @@ particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -357,6 +373,9 @@ plt.plot(times, pressures, '-r')
 
 plt.show()
 
+#Omdat de deeltjes tegen de wand aan botsen. De pieken ontstaan doordat het aantal tijdstappen en deeltjes aan de lage kant ligt.
+#Waardoor één botsing al veel invloed heeft op de grafiek. 
+#Als meerdere deeltjes tegelijkertijd tegen de wand aan botsen, zie je daardoor een extra hoge piek.
 ```
 
 <!-- #region tags=[] -->
@@ -376,7 +395,31 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+N_oud = N                 
+BOX_oud = BOX_SIZE_0      
+
+N = 400
+BOX_SIZE_0 = BOX_oud * (N/N_oud)
+
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
+
+# Zet initiële waarden weer terug
+N = N_oud
+BOX_SIZE_0 = BOX_oud
 
 ```
 
@@ -408,7 +451,7 @@ def handle_walls(particles):
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
-    alpha = 0.1
+    alpha = 0.01
     pressure = alpha * impulse_outward / (4 * BOX_SIZE_0 * DT) + (1-alpha) * pressure # omtrek volume is oppervlak (2D sim)
 ```
 
@@ -420,12 +463,19 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 particles = []
 N_steps = 500 
 pressures = np.zeros(N_steps, dtype=float)
-
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
 
 ```
 
@@ -437,7 +487,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+2D rekent voor bij de ideale gaswet met kacht [er lengte waarbij 3D het kracht per oppervlakte is.
 ```
 
 
@@ -449,7 +499,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Voortschrijdend omdat er steeds een extra stap wordt genoemn en van de erdere een gemiddelde wordt genomen. Exponentieel omdat de k in de formule $(1-a)^k$
 ```
 
 
