@@ -632,14 +632,18 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
 
 def handle_collisions(particles):
-    ### YOUR CODE HERE ###
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
+    botsingen_stap = 0
     num_particles = len(particles)
+    
     for i in range(num_particles):
         for j in range(i+1, num_particles):
             if collide_detection(particles[i], particles[j]):
                 particle_collision(particles[i], particles[j])
-                ### YOUR CODE HERE ###
+                botsingen_stap += 1
+                
+    return botsingen_stap
+
 
 ```
 
@@ -800,7 +804,102 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```
 
 ```python
-### YOUR CODE HERE ###
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from IPython.display import HTML
+from matplotlib.animation import FFMpegWriter
+
+
+# ---- tracking arrays ----
+track_x, track_y = [], []          # zwaar deeltje (bijv. particles[N-1])
+track_x2, track_y2 = [], []        # tweede deeltje (bijv. particles[0])
+botsingen = []
+
+# ---- figure setup ----
+fig, ax = plt.subplots()
+ax.set_xlabel('x')
+ax.set_ylabel('y')
+ax.set_xlim(-Box_size_0/2, Box_size_0/2)
+ax.set_ylim(-Box_size_0/2, Box_size_0/2)
+ax.set_aspect('equal')
+
+# alle deeltjes als rode punten
+dots, = ax.plot([], [], 'ro', ms=18)
+
+# de twee deeltjes extra benadrukken
+heavy_dot, = ax.plot([], [], 'ko', ms=20)   # zwaar
+light_dot, = ax.plot([], [], 'bo', ms=18)   # tweede (blauw)
+
+# ---- NIEUW: lijnen voor de paden ----
+heavy_path, = ax.plot([], [], 'k-', lw=1, alpha=0.8)
+light_path, = ax.plot([], [], 'b-', lw=1, alpha=0.8)
+
+def init():
+    dots.set_data([], [])
+    heavy_dot.set_data([], [])
+    light_dot.set_data([], [])
+    heavy_path.set_data([], [])
+    light_path.set_data([], [])
+    return dots, heavy_dot, light_dot, heavy_path, light_path
+
+def update(frame):
+    counter = 0
+    for p in particles:
+        p.update_position()
+        p.boxcollision()
+
+    counter = handle_collisions(particles)
+    botsingen.append(counter)
+
+    # ---- track punten ----
+    track_x.append(particles[N-1].r[0])
+    track_y.append(particles[N-1].r[1])
+
+    track_x2.append(particles[0].r[0])
+    track_y2.append(particles[0].r[1])
+
+    # ---- update alle deeltjes ----
+    xs = [p.r[0] for p in particles]
+    ys = [p.r[1] for p in particles]
+    dots.set_data(xs, ys)
+
+    # ---- update de 2 highlights ----
+    heavy_dot.set_data([track_x[-1]], [track_y[-1]])
+    light_dot.set_data([track_x2[-1]], [track_y2[-1]])
+
+    # ---- NIEUW: update de paden ----
+    heavy_path.set_data(track_x, track_y)
+    light_path.set_data(track_x2, track_y2)
+
+    return dots, heavy_dot, light_dot, heavy_path, light_path
+
+ani = FuncAnimation(fig, update, frames=400, init_func=init, blit=True, interval=50)
+HTML(ani.to_jshtml())
+
+# writer = FFMpegWriter(
+#     fps=30,
+#     metadata=dict(artist='Jij'),
+#     bitrate=5000
+# )
+
+# ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
+ani.save("deeltjes.gif", writer="pillow", fps=20)
+
+# ---- Grafiek van het aantal botsingen als functie van de tijd ----
+tijd = np.arange(len(botsingen))
+
+plt.figure(figsize=(12, 4))
+
+# ---- Plot voor botsingen per tijdstap ----
+plt.plot(tijd, botsingen, color='tab:blue')
+plt.title('Botsingen per tijdstap')
+plt.xlabel('Tijdstap')
+plt.ylabel('Aantal botsingen')
+plt.grid(True, alpha=0.5)
+plt.tight_layout()
+plt.show()
+
+
 ```
 
 ```{warning} 🌶 Let op!
