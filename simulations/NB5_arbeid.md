@@ -59,6 +59,22 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
+# ruimte voor uitwerking
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from scipy.optimize import curve_fit
+
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+N = 40                       # Aantal deeltjes
+V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
+RADIUS = 0.3                 # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
+
+
 class ParticleClass:
     def __init__(self, m, v, r, R):
         """ maakt een deeltje (constructor) """
@@ -162,8 +178,16 @@ def create_particles(particles):
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
+    temp = 0.0
+    k = 1.380649e-23
+    f = 2
+    total_mv2 = 0.0
+    for p in particles:
+        vx = p.v[0]
+        vy = p.v[1]
+        total_mv2 += p.m * (vx**2 + vy**2)
+    mean_mv2 = total_mv2 / len(particles)
+    temp = mean_mv2 / (f * k)
     return 0.0
         
 def handle_collisions(particles):
@@ -528,6 +552,10 @@ In bovenstaande simulatie hebben de twee zuigers een tegengestelde beweging. Maa
 - Meet de temperatuur van het gas als functie van de verplaatsing van de zuigers. Beweeg de zuigers minimaal over de halve lengte van het volume. 
 - Varieer de snelheid van de zuigers en de starttemperatuur van het gas en onderzoek de resultaten.
 - Verklaar het gedrag. Doe dit zowel op een microscopisch niveau (met stuiterende balletjes met een impuls en een energie) als op een macroscopisch niveau (met druk, volume en temperatuur)
+```
+
+```python
+
 ```
 
 ```python
