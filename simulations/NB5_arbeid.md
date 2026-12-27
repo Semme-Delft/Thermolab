@@ -435,7 +435,7 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```{solution} ex-arbeid-05
 Jouw antwoord hier...
 
-### YOUR CODE HERE ###
+Omdat er geen warmtecontact met de omgeving is, Q = 0, is het proces adiabatisch. Omdat het in 2D is, belangrijk dus in twee richtingen is de formule voor de evenredigheid van de druk en het volume met de macht 2; p*V^2 = constant in een ideaal gas. Het is exponent -2.
 
 ```
 
