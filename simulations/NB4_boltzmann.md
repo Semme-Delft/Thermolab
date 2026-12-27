@@ -380,11 +380,8 @@ particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
 
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
-
 create_uniform_particles(particles)
+
 
 for i in range(5000):
     take_time_step(particles)
@@ -394,9 +391,51 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
+v_center = 0.5 * (bins[1:] + bins[:-1])
 
+m = particles[0].m
+
+#definitie 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2 * a * v * np.exp(-a * v**2)
+
+#k heeft geen waarde dus is voor nu 1
+k = 1
+
+# verwachten waarden fit parameters a en T afgeleiden:
+# E_k blijft hetzelfde omdat de botsingen elastisch zijn en de waarde hiervoor is kan worden gehaald uit deze waarden:
+# m = 1, V_0 = 1; dus ingevuld in de E_k formule is dit 0.5
+# Omdat v**2 = (v_y)**2 + (v_x)**2 = 2 * k * T / m, want uit vergelijking 10 weten we dat (v_x)**2 = k * T / m
+# dus deze v**2 ingevuld in de E_k formule maakt voor k*T = 0.5, dus T = 0.5
+# de verwachten a fit is 1.0, want a = m / 2 * k * T, k*T = E_k dus a = m / 2 * (1/2 * m * V_0**2) oftewel wordt 1.0
+
+
+#Curve fit
+popt, pcov = curve_fit(maxwell2d, v_center, norm_counts)
+a_fit = popt[0]
+T_fit = m / (a_fit * 2 * k)
+a_err = np.sqrt(np.diag(pcov))[0]
+T_err = (m / (a_fit**2 * 2 * k)) * a_err
+
+print(f"a_fit = {a_fit:.4f} +/- {a_err:.4f} (verwacht: 1.0)")
+print(f"T_fit = {T_fit:.4f} +/- {T_err:.4f} (verwacht: 0.5)")
+
+v_fit = np.linspace(0, 3*V_0, 200)
+plt.figure()
+plt.stairs(norm_counts, bins, fill=True, alpha=0.5, label='Simulatie')
+plt.plot(v_fit, maxwell2d(v_fit, a_fit), 'r-', label=f'Fit (kT = {T_fit:.3f})')
+plt.xlabel('Snelheid')
+plt.ylabel('Kansdichtheid')
+plt.legend()
+plt.show()
+
+T_verwacht = 0.5 * m * V_0**2 / k
+verschil = abs(T_fit - T_verwacht)
+
+if 2 * T_err > verschil:
+    print(f"De temperatuur is niet strijdig met een verschil van {verschil:.4f} sigma")
+else:
+    print(f"De temperatuur is WEL strijdig met een verschil van {verschil:.4f} sigma")
 ```
 
 ```{exercise}
