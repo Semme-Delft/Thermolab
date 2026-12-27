@@ -449,13 +449,48 @@ Wat is de eis voor een ideaal gas waar onze simulatie niet aan voldoet? Wat zou 
 ```{solution} ex-arbeid-07
 Jouw antwoord hier...
 
-### YOUR CODE HERE ###
+In een ideale gaswet zijn moleculen puntdeeltjes en hebben geen volume, dat is de eis die in ons model ontbreekt. Door de RADIUS kleiner te maken zorg je ervoor dat de moleculen dichtbij die puntdeeltjes ideaal komen en de BOX_SIZE_0 groter maken om de volume van de moleculen zo min mogelijk invloed te kunnen laten uiten. 
 ```
 
 ```python
 # Ruimte voorverificatie als je dat wilt
 
-### YOUR CODE HERE ###
+# breid deze code uit met jouw antwoord
+
+#We maken de radius en de dt voor opgaven 6 hun eigen ding dat het niet kwelt met vervolg opgavens
+RADIUS_OUD = RADIUS
+DT_OUD = DT
+
+RADIUS = 0.03 
+DT = 0.1 * RADIUS / V_0
+
+num_steps = round(1/2 * BOX_SIZE_0 / (2 * -V_PISTON_0 * DT))
+particles = []
+volumes = np.zeros(num_steps, dtype=float)
+pressures = np.zeros(num_steps, dtype=float)
+
+pressure = 0.0
+box_length = BOX_SIZE_0 
+v_piston = V_PISTON_0
+create_particles(particles)       # maakt deeltjes nu met de nieuwe RADIUS
+
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+
+# Zet de oude waardes weer terug
+RADIUS = RADIUS_OUD
+DT = DT_OUD
+
+# PLOT GRAFIEK
+plt.figure()
+plt.xlabel('Volume ($m^2$)')
+plt.ylabel('Pressure (Pa)')
+plt.plot(volumes, pressures, '-r')
+plt.show()
+
+
 ```
 
 ## Eerste hoofdwet
