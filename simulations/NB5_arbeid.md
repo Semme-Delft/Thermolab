@@ -411,10 +411,16 @@ create_particles(particles)     # resetten deeltjes
 
 for i in range(num_steps):
     take_time_step(particles)
-    # RUIMTE VOOR UITWERKING
-    ### YOUR CODE HERE ###
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
 
 # PLOT GRAFIEK
+plt.figure()
+plt.xlabel('Volume ($m^2$)')
+plt.ylabel('Pressure (Pa)')
+plt.plot(volumes, pressures, '-r')
+plt.show()
+
 ```
 
 Als je simulatie klopt heeft deze grafiek de vorm van een machtsfunctie met een negatieve exponent. 
