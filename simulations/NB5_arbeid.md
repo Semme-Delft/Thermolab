@@ -188,7 +188,7 @@ def temperature(particles) -> float:
         total_mv2 += p.m * (vx**2 + vy**2)
     mean_mv2 = total_mv2 / len(particles)
     temp = mean_mv2 / (f * k)
-    return 0.0
+    return temp
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -333,11 +333,15 @@ def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
     global box_length, v_piston, impulse_outward
     if particle.r[0] > box_length/2 - particle.R:
-        # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = box_length/2 - particle.R
+        v_oud = particle.v[0]
+        particle.v[0] = -v_oud + 2 * v_piston
+        impulse_outward += particle.m * np.abs(particle.v[0] - v_oud)
     elif particle.r[0] < -box_length/2 + particle.R:
-        # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = -box_length/2 + particle.R
+        v_oud = particle.v[0]
+        particle.v[0] = -v_oud - 2 * v_piston
+        impulse_outward += particle.m * np.abs(particle.v[0] - v_oud)
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -366,12 +370,17 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume')
-plt.ylabel('Temperature')
+plt.xlabel('Volume ($m^2$)')
+plt.ylabel('Temperature (K)')
 
 temperatures = np.asarray(temperatures)
 
-### YOUR CODE HERE ###
+# Omdat E_k = k_b * T, omgeschreve T = E_k / k_b
+# m = M_0 * p.m van m * v **2 / (f * k) en p.m is dimensieloos dus heb je voor de eenheid kg de M-0 nodig
+# Als massa van een zuurstofmolecuul genomen: M_0 =  M / N_A = 0.0319988 /  6.02214076 * 10^23 = 5.31 * 10^-26
+M_0 = 0.0319988 /  6.02214076e23
+volumes = volumes * 1e-18     # nm^2 naar m^2
+temperatures = temperatures * M_0 * 1e6    # (nm/ps)^2 naar (m/s)^2
 
 plt.plot(volumes, temperatures, '-r')
 
