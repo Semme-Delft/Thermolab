@@ -265,17 +265,27 @@ def top_down_collision(particle: ParticleClass) -> None:
     """ verzorgen van botsingen met wand boven en onder, die als thermostaat kunnen werken """
     global box_height, set_temp, impulse_outward, heat
     if particle.r[1] > box_height/2 - particle.R:
-        v_voor = particle.v
+        v_voor = particle.v.copy()
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp > 0:
+            t_gas = temperature(particles)
+            if t_gas > 0:
+                particle.v *= np.sqrt(set_temp / t_gas)
+        impulse_outward += particle.m * (v_voor[1] - particle.v[1])
+        heat += particle.kin_energy - kin_voor
     elif particle.r[1] < -box_height/2 + particle.R:
-        v_voor = particle.v
+        v_voor = particle.v.copy()
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp > 0:
+            t_gas = temperature(particles)
+            if t_gas > 0:
+                particle.v *= np.sqrt(set_temp / t_gas)
+        impulse_outward += particle.m * (particle.v[1] - v_voor[1])
+        heat += particle.kin_energy - kin_voor
 ```
 
 Met deze nieuwe definitie van de functies, draaien we een simulatie waarin we zowel de temperatuur als de druk plotten als functie van het volume.
@@ -385,11 +395,33 @@ print(a_init)
 ```
 
 ```python tags=["NB6_9"]
+p0 = np.mean(pressures[100:110])
+p1 = np.mean(pressures[-10:])
+V0 = np.mean(volumes[100:110])
+V1 = np.mean(volumes[-10:])
+
+n_init = -np.log(p0/p1) / np.log(V0/V1)
+a_init = p0 * V0**(n_init)
+print(n_init)
+print(a_init)
+
 def power_law(vol, a, b, n):
     return a * (vol-b)**n    
 
-### YOUR CODE HERE ###
+popt, pcov = curve_fit(power_law, volumes, pressures, p0=[a_init, 0.0, n_init])
+a_fit, b_fit, n_fit = popt
 
+print(f"a = {a_fit:.3f}")
+print(f"b = {b_fit:.3f}")
+print(f"n = {n_fit:.3f}")
+
+plt.figure()
+plt.plot(volumes, pressures, '-r', alpha=0.5, label='Simulatie')
+plt.plot(volumes, power_law(volumes, *popt), '-k', label=f'Fit: n = {n_fit:.2f}')
+plt.xlabel('Volume')
+plt.ylabel('Pressure')
+plt.legend()
+plt.show()
 ```
 
 Als alles klopt, zie je dat de exponent van dit $(P,V)$-diagram heel dicht in de buurt zit van het gedrag dat je verwacht. Als je goed kijkt zie je dat de temperatuur voor kleinere volumes een steeds grotere afwijking vertoont. 
@@ -400,7 +432,7 @@ Als je ervan uit kan gaan dat de afvoer van warmte evenredig is met het verschil
 ```
 
 ```{solution} ex-thermostat-06
-### YOUR CODE HERE ###
+Bij kleinere volumes botsen de deeltjes sneller tegen de bewegende zuigers, waardoor de zuiger sneller arbeid op het gas verricht. Omdat de warmteafvoer via de thermostaat evenredig is met het temperatuurverschil, kan die afvoer de extra energietoevoer bij sterke compressie niet volledig bijhouden. Daardoor stijgen de snelheid van de deeltjes en loopt de temperatuur op. 
 ```
 
 
