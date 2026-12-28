@@ -104,6 +104,30 @@ Neem de functie die je in het vorige werkblad hebt geprogrammeerd voor `left_rig
 ```
 
 ```python tags=["NB6_3"]
+def create_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
+    global box_length, box_height
+    particles.clear()
+    for _ in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        x = np.random.uniform(-box_length/2 + RADIUS, box_length/2 - RADIUS)
+        y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
+        
+def temperature(particles) -> float:
+    temp = 0.0
+    k = 1.380649e-23
+    f = 2
+    total_mv2 = 0.0
+    for p in particles:
+        vx = p.v[0]
+        vy = p.v[1]
+        total_mv2 += p.m * (vx**2 + vy**2)
+    mean_mv2 = total_mv2 / len(particles)
+    temp = mean_mv2 / (f * k)
+    return temp
+
 def top_down_collision(particle: ParticleClass):
     global impulse_outward, box_height
     if abs(particle.r[1]) + particle.R > box_height / 2:
@@ -115,13 +139,19 @@ def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
-        # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
+        particle.r[0] = box_length/2 - particle.R
+        v_oud = particle.v[0]
+        particle.v[0] = -v_oud + 2 * v_piston
+        dp = particle.m * np.abs(v_oud - particle.v[0])
+        impulse_outward += dp
+        work += v_piston * dp
     elif particle.r[0] < -box_length/2 + particle.R:
-        # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
-
-    return temp
+        particle.r[0] = -box_length/2 + particle.R
+        v_oud = particle.v[0]
+        particle.v[0] = -v_oud - 2 * v_piston
+        dp = particle.m * np.abs(particle.v[0] - v_oud)
+        impulse_outward += dp
+        work += v_piston * dp
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -148,6 +178,8 @@ def take_time_step(particles):
         p.update_position()
     handle_collisions(particles)
     handle_walls(particles)  
+
+
 
 ```
 
