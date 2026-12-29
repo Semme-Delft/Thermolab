@@ -88,33 +88,58 @@ Neem de functies die je in werkblad 5 hebt geprogrammeerd voor `left_right_colis
 
 
 ```python tags=["NB7_cell3"]
-def top_down_collision(particle: ParticleClass):
+def temperature(particles) -> float:
+    temp = 0.0
+    k = 1.380649e-23
+    f = 2
+    total_mv2 = 0.0
+    for p in particles:
+        vx = p.v[0]
+        vy = p.v[1]
+        total_mv2 += p.m * (vx**2 + vy**2)
+    mean_mv2 = total_mv2 / len(particles)
+    temp = mean_mv2 / (f * k)
+    return temp
+
+def top_down_collision(particle: ParticleClass) -> None:
     """ verzorgen van botsingen met wand boven en onder, die als thermostaat kunnen werken """
     global box_height, set_temp, impulse_outward, heat
     if particle.r[1] > box_height/2 - particle.R:
-        v_voor = particle.v
+        v_voor = particle.v.copy()
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp > 0:
+            t_gas = temperature(particles)
+            if t_gas > 0:
+                particle.v *= np.sqrt(set_temp / t_gas)
+        impulse_outward += particle.m * (v_voor[1] - particle.v[1])
+        heat += particle.kin_energy - kin_voor
     elif particle.r[1] < -box_height/2 + particle.R:
-        v_voor = particle.v
+        v_voor = particle.v.copy()
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
-        
+        if set_temp > 0:
+            t_gas = temperature(particles)
+            if t_gas > 0:
+                particle.v *= np.sqrt(set_temp / t_gas)
+        impulse_outward += particle.m * (particle.v[1] - v_voor[1])
+        heat += particle.kin_energy - kin_voor
+
 def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code van de functie zoals je die in werkblad 5 hebt opgesteld
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] *= -1
     elif particle.r[0] < -box_length/2 + particle.R:
         # kopieer de correcte code van de functie zoals je die in werkblad 5 hebt opgesteld
-        ### YOUR CODE HERE ###
-
-    return temp
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] *= -1
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -156,6 +181,17 @@ pressures = np.zeros(N_steps, dtype=float)
 temperatures = np.zeros(N_steps, dtype=float)
 heats = np.zeros(N_steps, dtype=float)
 works = np.zeros(N_steps, dtype=float)
+
+def create_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
+    global box_length, box_height
+    particles.clear()
+    for _ in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        x = np.random.uniform(-box_length/2 + RADIUS, box_length/2 - RADIUS)
+        y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
 
 pressure = 0.0
 work = 0.0
@@ -219,17 +255,27 @@ def top_collision(particle: ParticleClass):
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
-
-def down_collision(particle: ParticleClass):
-    """ verzorgen van botsingen met wand onder, die als thermostaat naar een lage temperatuur werkt """
+        if set_temp > 0:
+            t_gas = temperature(particles)
+            if t_gas > 0:
+                particle.v *= np.sqrt(set_temp / t_gas)
+        impulse_outward += particle.m * (v_voor[1] - particle.v[1])
+        hi_heat += particle.kin_energy - kin_voor
+        
+def down_collision(particle: ParticleClass) -> None:
+    """ verzorgen van botsingen met wand boven en onder, die als thermostaat kunnen werken """
     global box_height, lo_temp, impulse_outward, lo_heat
     if particle.r[1] < -box_height/2 + particle.R:
         v_voor = particle.v
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp > 0:
+            t_gas = temperature(particles)
+            if t_gas > 0:
+                particle.v *= np.sqrt(set_temp / t_gas)
+        impulse_outward += particle.m * (particle.v[1] - v_voor[1])
+        lo_heat += particle.kin_energy - kin_voor
 
 # pas onderstaande functie niet aan
 def handle_walls(particles):
