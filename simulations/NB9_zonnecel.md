@@ -142,7 +142,27 @@ a = h * c / (k * T) # vereenvoudiging van de som
 
 def E_T(l0, N):
     E = 0 
-### YOUR CODE HERE ###
+    for i in range(1, N+1):
+        li = i * l0
+        E += (2 * np.pi * h * c**2 / li**5) * (1 / (np.exp(a / li) - 1)) * l0
+    return E
+
+#Omdat 10 nm x N=300 = 3000, dan 3 nm x N=1000 = 3000
+E_10 = E_T(10e-9, 300)
+E_3 = E_T(3e-9, 1000)
+
+sigma = 2 * np.pi**5 * k**4 / (15 * h**3 * c**2)
+E_theorie = sigma * T**4
+verschil_E10 = E_theorie - E_10
+verschil_E3 = E_theorie - E_3
+
+print(f"E (10 nm, N=300): {E_10:.0f} W/m^2")
+print(f"E (3 nm,  N=1000): {E_3:.0f} W/m^2")
+print(f"Verwachtr uitkomst: {E_theorie:.0f} W/m^2")
+print(f"Verschil 10 nm met theorie in cijfers: {verschil_E10:.0f} W/m^2")
+print(f"Verschil 3 nm met theorie in cijfers:  {verschil_E3:.0f} W/m^2")
+print(f"Verschil 10 nm met theorie in percentages: {verschil_E10 / E_theorie * 100:.2f}%")
+print(f"Verschil 3 nm met theorie in percentages: {verschil_E3 / E_theorie * 100:.2f}%")
 ```
 
 ## Bepaling optimale bandgap-energie van een fotovoltaïsche zonnecel
