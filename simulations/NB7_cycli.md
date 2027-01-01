@@ -132,15 +132,23 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code van de functie zoals je die in werkblad 5 hebt opgesteld
-        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
-        impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] *= -1
+        particle.r[0] = box_length/2 - particle.R
+        if particle.v[0] > v_piston:
+            v_oud = particle.v[0]
+            kin_voor = particle.kin_energy
+            particle.v[0] = -v_oud + 2 * v_piston
+            impulse_outward += particle.m * np.abs(particle.v[0] - v_oud)
+            work += particle.kin_energy - kin_voor
     elif particle.r[0] < -box_length/2 + particle.R:
         # kopieer de correcte code van de functie zoals je die in werkblad 5 hebt opgesteld
-        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
-        impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] *= -1
-        
+        particle.r[0] = -box_length/2 + particle.R
+        if particle.v[0] < -v_piston:
+            v_oud = particle.v[0]
+            kin_voor = particle.kin_energy
+            particle.v[0] = -v_oud - 2 * v_piston
+            impulse_outward += particle.m * np.abs(particle.v[0] - v_oud)
+            work += particle.kin_energy - kin_voor
+            
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
@@ -218,7 +226,7 @@ ax1.set_xlabel('Volume')
 ax1.set_ylabel('Pressure')
 ax2.set_xlabel('Volume')
 ax2.set_ylabel('Temperature')
-fig.tight_layout
+fig.tight_layout()
 
 ax1.plot(volumes, pressures, '-r')
 ax2.plot(volumes, temperatures, '-b')
@@ -255,10 +263,10 @@ def top_collision(particle: ParticleClass):
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
-        if set_temp > 0:
+        if hi_temp > 0:
             t_gas = temperature(particles)
             if t_gas > 0:
-                particle.v *= np.sqrt(set_temp / t_gas)
+                particle.v *= np.sqrt(hi_temp / t_gas)
         impulse_outward += particle.m * (v_voor[1] - particle.v[1])
         hi_heat += particle.kin_energy - kin_voor
         
@@ -270,10 +278,10 @@ def down_collision(particle: ParticleClass) -> None:
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
-        if set_temp > 0:
+        if lo_temp > 0:
             t_gas = temperature(particles)
             if t_gas > 0:
-                particle.v *= np.sqrt(set_temp / t_gas)
+                particle.v *= np.sqrt(lo_temp / t_gas)
         impulse_outward += particle.m * (particle.v[1] - v_voor[1])
         lo_heat += particle.kin_energy - kin_voor
 
@@ -365,7 +373,7 @@ Hint: Als je het aantal stappen wilt aanpassen moet je bovenstaande simulate nat
 ```
 
 ```python tags=["NB7_cell8"]
-N2_steps = 0 #kies je waarde voor het aantal tijdstappen
+N2_steps = 3000 #kies je waarde voor het aantal tijdstappen
 ### YOUR CODE HERE ###
 
 # we maken de arrays met de meetwaarden leeg voor de nieuwe simulatie 
@@ -395,9 +403,9 @@ for i in range(N2_steps):
         print('busy, step:', i)
         
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3))
-ax1.set_xlabel('Volume')
+ax1.set_xlabel('step')
 ax1.set_ylabel('Heat')
-ax2.set_xlabel('Volume')
+ax2.set_xlabel('step')
 ax2.set_ylabel('Temperature')
 fig.tight_layout
 
@@ -418,10 +426,55 @@ Zet de cyclus nu voort met decompressie. Maak gebruik van de code die we voor de
 ```
 
 ```python tags=["NB7_cell9"]
-N3_steps = 0
+N3_steps = N_steps
 # Hier jouw code
 
-### YOUR CODE HERE ###
+# we maken de arrays met de meetwaarden leeg voor de nieuwe simulatie 
+volumes = np.zeros(N3_steps, dtype=float)
+pressures = np.zeros(N3_steps, dtype=float)
+temperatures = np.zeros(N3_steps, dtype=float)
+lo_heats = np.zeros(N3_steps, dtype=float)
+hi_heats = np.zeros(N3_steps, dtype=float)
+works = np.zeros(N3_steps, dtype=float)
+
+hi_temp = -abs(hi_temp)
+v_piston = -V_PISTON_0
+
+
+for i in range(N_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+    temperatures[i] = temperature(particles)
+    lo_heats[i] = lo_heat
+    hi_heats[i] = hi_heat
+    works[i] = work
+    if i%500==0:
+        print('busy, step:', i)
+
+
+fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 3))
+ax4 = ax3.twinx()
+ax1.set_xlabel('Volume')
+ax1.set_ylabel('Work')
+ax2.set_xlabel('Volume')
+ax2.set_ylabel('Temperature')
+ax3.set_xlabel('step')
+ax3.set_ylabel('Temperature')
+ax4.set_ylabel('Volume')
+fig.tight_layout
+
+ax1.plot(volumes, works, '-r')
+ax2.plot(volumes, temperatures, '-b')
+ax3.plot(temperatures, '-g')
+ax4.plot(volumes, '-r')
+
+line1, = ax3.plot(temperatures, '-g', label='Temperature')
+line2, = ax4.plot(volumes, '-r', label='Volume')
+
+ax3.legend(handles=[line1, line2], loc='best')
+plt.subplots_adjust(wspace=0.3)   
+plt.show()
 ```
 
 ### Warmteoverdracht vanuit het koude bad
@@ -434,8 +487,47 @@ Gebruik nu de code die we in de tweede fase van de cyclus gebruikt hebben en pas
 ```
 
 ```python tags=["NB7_cell10"]
-N4_steps = 0 #kies je waarde voor het aantal tijdstappen
-### YOUR CODE HERE ###
+N4_steps = 4000 #kies je waarde voor het aantal tijdstappen
+
+
+# we maken de arrays met de meetwaarden leeg voor de nieuwe simulatie 
+volumes = np.zeros(N4_steps, dtype=float)
+pressures = np.zeros(N4_steps, dtype=float)
+temperatures = np.zeros(N4_steps, dtype=float)
+lo_heats = np.zeros(N4_steps, dtype=float)
+hi_heats = np.zeros(N4_steps, dtype=float)
+works = np.zeros(N4_steps, dtype=float)
+
+
+lo_temp = abs(lo_temp)
+hi_temp = -abs(hi_temp)
+v_piston = 0
+
+
+for i in range(N4_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+    temperatures[i] = temperature(particles)
+    lo_heats[i] = lo_heat
+    hi_heats[i] = hi_heat
+    works[i] = work
+    if i%500==0:
+        print('busy, step:', i)
+
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3))
+ax1.set_xlabel('steps')
+ax1.set_ylabel('Heat (lo_heats)')
+ax2.set_xlabel('steps')
+ax2.set_ylabel('Temperature')
+fig.tight_layout()
+
+ax1.plot(lo_heats, '-r')
+ax2.plot(temperatures, '-b')
+
+plt.subplots_adjust(wspace=0.3)   
+plt.show()
 ```
 
 ### Cyclus en efficiëntie
@@ -448,7 +540,7 @@ Bereken uit deze getallen de COP van de warmtepomp.
 ```
 
 ```python tags=["NB7_cell11"]
-COP = 0 # hier jouw berekening
+COP = hi_heat / (hi_heat + lo_heat) # hier jouw berekening
 
 ### YOUR CODE HERE ###
 
@@ -495,24 +587,51 @@ lo_temp = -temperature(particles)
 # zetten de thermostaat van de bovenste wand op het dubbele daarvan
 hi_temp = 2 * lo_temp
 
-
+fase = 1
 i = 0 # counter voor het bijhouden van de huidige stap
 
 # nu maken we de tijdsstappen en doorlopen we de vier fasen van de cyclus
 
-# de eerste fase is een compressie zonder contact naar de warmtebaden 
-# totdat het gas de temperatuur van de bovenwand bereikt
+for i in range(NC_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
+    temperatures[i] = temperature(particles)
+    lo_heats[i] = lo_heat
+    hi_heats[i] = hi_heat
+    works[i] = work
+    if i%500==0:
+        print('busy, step:', i)
 
-# de tweede fase is een compressie met thermisch contact aan debovenwand
-# totdat de zuigerwand het minimale volume heeft bereikt
-
-# de derde fase is een decompressie zonder contact naar de warmtebaden
-# totdat het gas de temperatuur van de onderste wand bereikt
-
-# de vierde fase is een decompressie met thermisch contact aan de onderwand 
-# tot de zuigerwand het maximale volume heeft bereikt
-
-### YOUR CODE HERE ###
+    # de eerste fase is een compressie zonder contact naar de warmtebaden
+    # totdat het gas de temperatuur van de bovenwand bereikt
+    if fase == 1:
+        if temperatures[i] >= abs(hi_temp):
+            hi_temp = abs(hi_temp) 
+            fase = 2
+    
+    # de tweede fase is een compressie met thermisch contact aan de bovenwand
+    # totdat de zuigerwand het minimale volume heeft bereikt
+    elif fase == 2:
+        if box_length <= BOX_SIZE_0 / 2:
+            hi_temp = -abs(hi_temp)  
+            v_piston = -V_PISTON_0   
+            fase = 3
+    
+    # de derde fase is een decompressie zonder contact naar de warmtebaden
+    # totdat het gas de temperatuur van de onderste wand bereikt
+    elif fase == 3:
+        if temperatures[i] <= abs(lo_temp):
+            lo_temp = abs(lo_temp) 
+            fase = 4
+    
+    # de vierde fase is een decompressie met thermisch contact aan de onderwand
+    # tot de zuigerwand het maximale volume heeft bereikt
+    elif fase == 4:
+        if box_length >= BOX_SIZE_0:
+            lo_temp = -abs(lo_temp)  
+            v_piston = V_PISTON_0   
+            fase = 1
 
 # nu plotten we twee grafieken
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3))
@@ -520,7 +639,7 @@ ax1.set_xlabel('Volume')
 ax1.set_ylabel('pressure')
 ax2.set_xlabel('Volume')
 ax2.set_ylabel('Temperature')
-fig.tight_layout
+fig.tight_layout()
 
 
 ax1.plot(volumes[volumes>0], pressures[volumes>0], '-r')
@@ -539,7 +658,7 @@ Bereken uit deze getallen de COP van de warmtepomp.
 ```
 
 ```python tags=["NB7_cell13"]
-COP = 0 # hier jouw berekening
+COP = hi_heat / (hi_heat + lo_heat) # hier jouw berekening
 
 ### YOUR CODE HERE ###
 
@@ -553,6 +672,6 @@ Je zult zien dat de COP niet overeenkomt met de theorie.
 Welke waarde verwacht je voor de COP en waarom krijgen we die hier niet uit de simulatie? 
 ```
 
-```python tags=["NB7_cell14"]
-
-```
+<!-- #region tags=["NB7_cell14"] -->
+Ik verwachte voor de COP een waarde van 2, dus reversibel. Omdat de warmteoverdracht achter loopt wat komt door de overdracht per deeltje, zal dit lang duren en omdat de zuiger gewoon door gaat op een vaste snelheid maakt dit het proces irreversibel wat de COP verlaagt. Het is hierbij dus niet quasi-statisch, doordat de zuiger te snel gaat voor de warmteoverdracht, wat ook de COP verlaagt. Des te meer cyclussen gedraaid worden, des te accurater de COP van de simulatie wordt. maar zal uit verwachting niet dichterbij de 2 komen te liggen.
+<!-- #endregion -->
